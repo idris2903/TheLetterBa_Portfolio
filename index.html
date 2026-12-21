@@ -58,7 +58,7 @@
 
     .magazine {
       position: relative;
-      /* Upright portrait magazine ratio (~3:4) */
+      /* Upright portrait magazine ratio (~3:4) — adjust vw/vh/px values to resize */
       width: min(92vw, 560px);
       height: min(76vh, 740px);
       transform-style: preserve-3d;
@@ -221,7 +221,7 @@
           New magazine pages are generated automatically — zero blank pages!
        ========================================================================= -->
   <script>
-    const FOUNDER_IMAGE = './1-2.jpg';
+    const FOUNDER_IMAGE = '1-2.jpg';
 
     const PROJECTS = [
       {
@@ -330,7 +330,7 @@
             src="${FOUNDER_IMAGE}"
             alt="Batul Modi — Founder of The Letter BA"
             onerror="this.style.display='none';"
-            class="absolute inset-0 w-full h-full object-cover object-top"
+            class="absolute inset-0 w-full h-full object-cover object-center scale-105"
           />
           <!-- Editorial Gradient Scrim for Crisp Logo Legibility -->
           <div class="absolute inset-0 bg-gradient-to-b from-stage/55 via-stage/20 to-stage/85 pointer-events-none"></div>
