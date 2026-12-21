@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Letter BA — Interior Styling Magazine | Batul Modi</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cormorant Garamond, DM Sans, IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            stage: '#161210',
+            linen: '#FAF6F1',
+            paper: '#F3ECE2',
+            sand: '#A78762',
+            terracotta: '#8C5E3C',
+            espresso: '#261E18',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: #161210;
+      background-image:
+        radial-gradient(ellipse at 50% 42%, rgba(167, 135, 98, 0.18) 0%, rgba(22, 18, 16, 0.98) 72%);
+      color: #FAF6F1;
+      font-family: 'DM Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Portrait Upright Magazine Stage */
+    .mag-scene {
+      perspective: 2400px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .magazine {
+      position: relative;
+      /* Upright portrait magazine ratio (~3:4) */
+      width: min(92vw, 560px);
+      height: min(76vh, 740px);
+      transform-style: preserve-3d;
+    }
+
+    /* Individual Magazine Page */
+    .page-sheet {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      transition: transform 0.85s cubic-bezier(0.645, 0.045, 0.355, 1);
+      border-radius: 4px 14px 14px 4px;
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.6),
+        inset 10px 0 22px rgba(38, 30, 24, 0.12);
+    }
+
+    .page-sheet.flipped {
+      transform: rotateY(-180deg);
+    }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+      border-radius: 4px 14px 14px 4px;
+    }
+
+    .face-front {
+      background: #FAF6F1;
+      color: #261E18;
+    }
+
+    .face-back {
+      background: #EDE4D8;
+      color: #261E18;
+      transform: rotateY(180deg);
+      border-radius: 14px 4px 4px 14px;
+      box-shadow: inset -12px 0 24px rgba(38, 30, 24, 0.14);
+    }
+
+    /* Subtle sand plaster fallback for cover */
+    .cover-fallback {
+      background-color: #8C6D4C;
+      background-image:
+        radial-gradient(ellipse at 30% 25%, rgba(250, 246, 241, 0.25) 0%, transparent 55%),
+        radial-gradient(ellipse at 75% 80%, rgba(22, 18, 16, 0.55) 0%, transparent 65%);
+    }
+
+    /* Photo fallback gradient */
+    .photo-fallback {
+      background: linear-gradient(145deg, #EAE0D3 0%, #D5C6B2 100%);
+    }
+
+    /* Spine fold accent on left edge of magazine */
+    .page-crease {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 18px;
+      background: linear-gradient(to right, rgba(38, 30, 24, 0.16), rgba(38, 30, 24, 0));
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    /* Thin magazine gallery scrollbar inside dense pages */
+    .mag-scroll::-webkit-scrollbar { width: 4px; }
+    .mag-scroll::-webkit-scrollbar-thumb { background: rgba(140, 94, 60, 0.35); border-radius: 999px; }
+
+    /* Interactive photo zoom */
+    .mag-photo img {
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mag-photo:hover img {
+      transform: scale(1.045);
+    }
+
+    #lightbox { transition: opacity 0.25s ease; }
+
+    @media (max-width: 640px) {
+      .magazine {
+        height: min(74vh, 640px);
+      }
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between px-3 sm:px-6 py-4">
+
+  <!-- Minimal Magazine Top Bar -->
+  <header class="max-w-[880px] w-full mx-auto flex items-center justify-between gap-4 pb-2">
+    <div class="flex items-center gap-2.5">
+      <span class="font-serif text-2xl font-medium text-linen leading-none">B<span class="text-sand">.</span></span>
+      <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-linen/70 hidden sm:inline">The Letter BA · Issue 01</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <span id="pageCounter" class="font-mono text-[10.5px] uppercase tracking-[0.16em] text-sand">Cover</span>
+      <button onclick="goToPage(0)" class="px-3 py-1 rounded-full border border-linen/20 text-linen/80 hover:border-sand hover:text-sand font-mono text-[9.5px] uppercase tracking-[0.14em] transition cursor-pointer">
+        Cover
+      </button>
+    </div>
+  </header>
+
+  <!-- Upright Portrait Magazine Stage -->
+  <main class="flex-1 flex items-center justify-center my-2 relative">
+    <!-- Desktop Side Prev / Next Arrows -->
+    <button id="sidePrev" onclick="prevPage()" aria-label="Previous page"
+      class="hidden lg:flex items-center justify-center w-11 h-11 rounded-full border border-linen/20 bg-white/5 text-linen hover:bg-sand hover:text-stage hover:border-sand transition cursor-pointer mr-8">
+      ‹
+    </button>
+
+    <div class="mag-scene">
+      <div id="magazine" class="magazine"></div>
+    </div>
+
+    <button id="sideNext" onclick="nextPage()" aria-label="Next page"
+      class="hidden lg:flex items-center justify-center w-11 h-11 rounded-full border border-linen/20 bg-white/5 text-linen hover:bg-sand hover:text-stage hover:border-sand transition cursor-pointer ml-8">
+      ›
+    </button>
+  </main>
+
+  <!-- Bottom Page Flip Controls & Chapter Jump Pills -->
+  <footer class="max-w-[960px] w-full mx-auto pt-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+    <div id="chapterPills" class="flex flex-wrap justify-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.12em]"></div>
+    <div class="flex items-center gap-2">
+      <button id="prevBtn" onclick="prevPage()" class="px-4 py-2 rounded-full border border-linen/25 text-linen hover:bg-linen hover:text-stage disabled:opacity-30 disabled:cursor-not-allowed font-mono text-[10.5px] uppercase tracking-[0.14em] transition cursor-pointer">
+        ← Prev
+      </button>
+      <button id="nextBtn" onclick="nextPage()" class="px-4 py-2 rounded-full bg-sand text-stage font-semibold hover:bg-linen disabled:opacity-30 disabled:cursor-not-allowed font-mono text-[10.5px] uppercase tracking-[0.14em] transition cursor-pointer">
+        Flip Page →
+      </button>
+    </div>
+  </footer>
+
+  <!-- Full-Screen Interactive Photo Lightbox -->
+  <div id="lightbox" class="fixed inset-0 z-[90] bg-stage/95 backdrop-blur-md hidden opacity-0 items-center justify-center p-4 sm:p-8" onclick="closeLightbox()">
+    <button onclick="closeLightbox()" aria-label="Close" class="fixed top-5 right-6 w-10 h-10 rounded-full bg-white/10 text-linen border border-white/20 text-xl flex items-center justify-center hover:bg-white/20 cursor-pointer">×</button>
+    <button onclick="event.stopPropagation(); stepLightbox(-1)" aria-label="Previous photo" class="fixed left-4 sm:left-8 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/10 text-linen border border-white/20 flex items-center justify-center hover:bg-white/20 cursor-pointer">‹</button>
+    <button onclick="event.stopPropagation(); stepLightbox(1)" aria-label="Next photo" class="fixed right-4 sm:right-8 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/10 text-linen border border-white/20 flex items-center justify-center hover:bg-white/20 cursor-pointer">›</button>
+    <div class="max-w-4xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
+      <img id="lbImg" src="" alt="" class="max-h-[80vh] w-auto rounded-lg shadow-2xl object-contain" />
+      <div id="lbCaption" class="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-linen/80 text-center"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       ★ GITHUB BACKEND: EDIT COVER & PROJECTS HERE ONLY ★
+       -------------------------------------------------------------------------
+       1. Upload your founder portrait as "images/founder.jpg".
+       2. Upload project photos inside the "images/" folder.
+       3. To add a new project later, copy one { ... } block in PROJECTS,
+          paste it at the end, and commit on GitHub.
+          New magazine pages are generated automatically — zero blank pages!
+       ========================================================================= -->
+  <script>
+    const FOUNDER_IMAGE = './images/founder.jpg';
+
+    const PROJECTS = [
+      {
+        id: 'arham-designs',
+        num: '01',
+        firm: 'Arham Designs',
+        designer: 'Aakashi',
+        brief: 'Warmly styled space brought together with soft furnishings, artistic dry-stick detailing, and striking walnut accents that add depth and character.',
+        photos: [
+          { src: './images/p1-bedroom-1.jpg', label: 'Bedroom 01' },
+          { src: './images/p1-bedroom-2.jpg', label: 'Bedroom 01 · Detail' }
+        ]
+      },
+      {
+        id: 'foram-vista',
+        num: '02',
+        firm: 'Foram Vista',
+        designer: 'Pranavi',
+        brief: 'Where luxe feels all over by styling high-end beddings and soft furnishings, statement elements along with pretty blue orchids and luscious flower sticks.',
+        photos: [
+          { src: './images/p2-living-1.jpg', label: 'Living Room 01' },
+          { src: './images/p2-living-2.jpg', label: 'Living Room 02' },
+          { src: './images/p2-bedroom-1.jpg', label: 'Bedroom 01' },
+          { src: './images/p2-bedroom-2.jpg', label: 'Bedroom 02' },
+          { src: './images/p2-bedroom-3.jpg', label: 'Bedroom 03' },
+          { src: './images/p2-bathroom.jpg', label: 'Bathroom' }
+        ]
+      },
+      {
+        id: 'notions-3-2',
+        num: '03',
+        firm: 'Notions 3/2',
+        designer: 'Husena, Ayushi, Yash',
+        brief: 'A cozy home layered with vintage charm and thoughtful details—styled with fresh flowers, candles, and curated antiques.',
+        photos: [
+          { src: './images/p3-living-1.jpg', label: 'Living Room' },
+          { src: './images/p3-living-2.jpg', label: 'Living Room · Console' },
+          { src: './images/p3-bedroom-1.jpg', label: 'Bedroom 01' },
+          { src: './images/p3-dining-kitchen.jpg', label: 'Dining & Kitchen' }
+        ]
+      },
+      {
+        id: '180-degree',
+        num: '04',
+        firm: '180 Degree',
+        designer: 'Tanvi',
+        brief: 'Styled to balance bold architectural lines with warm, inviting elements—layering leather, marble, and soft textiles to create depth and contrast.',
+        photos: [
+          { src: './images/p4-living-1.jpg', label: 'Living Room' },
+          { src: './images/p4-living-2.jpg', label: 'Living Room · Lounge' },
+          { src: './images/p4-dining.jpg', label: 'Dining & Staircase' },
+          { src: './images/p4-bedrooms.jpg', label: 'Bedroom 01 & 02' }
+        ]
+      },
+      {
+        id: 'madhyarth-architects',
+        num: '05',
+        firm: 'Madhyarth Architects',
+        designer: 'Nihar',
+        brief: 'A seamless blend of warmth and minimalism where every corner speaks its own story.',
+        photos: [
+          { src: './images/p5-living.jpg', label: 'Living Room' },
+          { src: './images/p5-bedroom-1.jpg', label: 'Bedroom 01' },
+          { src: './images/p5-bedroom-2-dining.jpg', label: 'Bedroom 02 & Dining' }
+        ]
+      }
+    ];
+
+    // Interactive photo tile helper (with click-to-zoom lightbox)
+    function photoTile(projectId, photoIdx, ph, extraClass = '') {
+      return `
+        <button
+          onclick="openLightbox('${projectId}', ${photoIdx})"
+          class="mag-photo group relative w-full h-full photo-fallback overflow-hidden rounded-xl border border-espresso/10 cursor-zoom-in block ${extraClass}"
+        >
+          <img
+            src="${ph.src}"
+            alt="${ph.label}"
+            loading="lazy"
+            onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+            class="w-full h-full object-cover"
+          />
+          <div class="hidden absolute inset-0 flex flex-col items-center justify-center p-3 text-center text-espresso/65">
+            <span class="font-serif text-lg sm:text-xl italic leading-tight">${ph.label}</span>
+            <span class="font-mono text-[8.5px] uppercase tracking-wider mt-1 opacity-55">${ph.src.replace('./', '')}</span>
+          </div>
+          <div class="absolute inset-x-0 bottom-0 px-2.5 py-2 bg-gradient-to-t from-stage/75 via-stage/25 to-transparent flex items-center justify-between">
+            <span class="font-mono text-[8.5px] uppercase tracking-[0.12em] text-linen/95 truncate">${ph.label}</span>
+            <span class="text-linen/80 text-[10px] opacity-0 group-hover:opacity-100 transition">↗</span>
+          </div>
+        </button>
+      `;
+    }
+
+    // Build Magazine Pages
+    const magazine = document.getElementById('magazine');
+    const pages = [];
+
+    // 1. Magazine Cover (Founder Image + B. Logo Overlay)
+    pages.push({
+      label: 'Cover',
+      html: `
+        <div class="face face-front cover-fallback text-linen flex flex-col justify-between p-6 sm:p-8 relative">
+          <!-- Full-bleed Founder Portrait -->
+          <img
+            src="${FOUNDER_IMAGE}"
+            alt="Batul Modi — Founder of The Letter BA"
+            onerror="this.style.display='none';"
+            class="absolute inset-0 w-full h-full object-cover object-top"
+          />
+          <!-- Editorial Gradient Scrim for Crisp Logo Legibility -->
+          <div class="absolute inset-0 bg-gradient-to-b from-stage/55 via-stage/20 to-stage/85 pointer-events-none"></div>
+
+          <!-- Magazine Masthead -->
+          <div class="relative z-10 flex flex-col items-center text-center pt-1">
+            <div class="w-full flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.2em] text-linen/80 border-b border-linen/25 pb-2.5 mb-3">
+              <span>Issue 01 · 2025</span>
+              <span>Ahmedabad</span>
+            </div>
+            <h1 class="font-serif text-4xl sm:text-5xl tracking-[0.14em] uppercase text-linen leading-none drop-shadow">
+              The Letter BA
+            </h1>
+            <p class="font-mono text-[9.5px] uppercase tracking-[0.26em] text-sand mt-1.5">
+              Interior Styling Magazine
+            </p>
+          </div>
+
+          <!-- B. Monogram Overlay + Founder Title -->
+          <div class="relative z-10 flex flex-col items-center text-center pb-2">
+            <div class="font-serif text-[76px] sm:text-[92px] leading-none text-linen drop-shadow-[0_10px_28px_rgba(0,0,0,0.45)] select-none -mb-1">
+              B<span class="inline-block w-3 h-3 rounded-full bg-sand ml-0.5 mb-2"></span>
+            </div>
+            <p class="font-serif italic text-xl sm:text-2xl text-linen/95">Batul Modi</p>
+            <p class="font-mono text-[9px] uppercase tracking-[0.22em] text-linen/75 mt-1">
+              Founder · Stylist · Curator
+            </p>
+            <button onclick="nextPage()" class="mt-5 px-6 py-2 rounded-full bg-linen text-stage font-mono text-[10px] font-semibold uppercase tracking-[0.16em] hover:bg-sand transition cursor-pointer shadow-xl">
+              Open Magazine →
+            </button>
+          </div>
+        </div>
+        <div class="face face-back flex items-center justify-center p-10 text-center">
+          <p class="font-serif italic text-2xl text-espresso/60 max-w-xs leading-relaxed">
+            “A room, down to the last detail.”
+          </p>
+        </div>
+      `
+    });
+
+    // 2. Project Pages (Matching exact PDF photo count per project!)
+    PROJECTS.forEach((p, idx) => {
+      const n = p.photos.length;
+      let galleryHTML = '';
+
+      if (n === 2) {
+        galleryHTML = `<div class="grid grid-cols-1 gap-3 h-full">${p.photos.map((ph, i) => photoTile(p.id, i, ph)).join('')}</div>`;
+      } else if (n === 3) {
+        galleryHTML = `
+          <div class="grid grid-cols-2 gap-2.5 h-full">
+            <div class="col-span-2 row-span-1">${photoTile(p.id, 0, p.photos[0])}</div>
+            <div>${photoTile(p.id, 1, p.photos[1])}</div>
+            <div>${photoTile(p.id, 2, p.photos[2])}</div>
+          </div>
+        `;
+      } else if (n === 4) {
+        galleryHTML = `
+          <div class="grid grid-cols-2 grid-rows-2 gap-2.5 h-full">
+            ${p.photos.map((ph, i) => photoTile(p.id, i, ph)).join('')}
+          </div>
+        `;
+      } else {
+        // 5 or 6+ photos (e.g. Foram Vista with 6 PDF photos)
+        galleryHTML = `
+          <div class="grid grid-cols-2 gap-2.5 auto-rows-[135px] sm:auto-rows-[150px] overflow-y-auto mag-scroll pr-1 h-full">
+            ${p.photos.map((ph, i) => photoTile(p.id, i, ph)).join('')}
+          </div>
+        `;
+      }
+
+      const isLast = idx === PROJECTS.length - 1;
+
+      pages.push({
+        label: `${p.num} · ${p.firm}`,
+        html: `
+          <div class="face face-front flex flex-col p-5 sm:p-7 h-full relative">
+            <div class="page-crease"></div>
+
+            <!-- Magazine Running Header -->
+            <div class="flex items-center justify-between font-mono text-[9.5px] uppercase tracking-[0.18em] text-terracotta border-b border-espresso/10 pb-2.5 mb-3">
+              <span>Project ${p.num} · ${p.photos.length} Photos</span>
+              <span class="text-espresso/45">Designer: ${p.designer}</span>
+            </div>
+
+            <!-- Title & Concise Style Brief -->
+            <div class="mb-3">
+              <h2 class="font-serif text-3xl sm:text-4xl text-espresso leading-tight">${p.firm}</h2>
+              <p class="text-[12.5px] sm:text-[13px] leading-relaxed text-espresso/75 mt-1">${p.brief}</p>
+            </div>
+
+            <!-- Exact PDF Image Grid (Click any photo to zoom) -->
+            <div class="flex-1 min-h-0">
+              ${galleryHTML}
+            </div>
+
+            <!-- Magazine Running Footer -->
+            <div class="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.16em] text-espresso/45 border-t border-espresso/10 pt-2.5 mt-3">
+              <span>Tap any photo to zoom</span>
+              <span>Page ${idx + 2} / ${PROJECTS.length + 2}</span>
+            </div>
+          </div>
+          <div class="face face-back flex items-center justify-center p-10 text-center">
+            <p class="font-serif italic text-2xl text-espresso/55">
+              ${isLast ? 'Back Cover' : `Next · ${PROJECTS[idx + 1].firm}`}
+            </p>
+          </div>
+        `
+      });
+    });
+
+    // 3. Back Cover / Contact
+    pages.push({
+      label: 'Contact',
+      html: `
+        <div class="face face-front cover-fallback text-linen flex flex-col items-center justify-center p-8 sm:p-12 text-center relative">
+          <div class="font-serif text-7xl text-linen/90 leading-none mb-4 select-none">
+            B<span class="inline-block w-2.5 h-2.5 rounded-full bg-sand ml-0.5 mb-1.5"></span>
+          </div>
+          <p class="font-mono text-[10px] uppercase tracking-[0.24em] text-sand mb-3">Collaborations &amp; Inquiries</p>
+          <h2 class="font-serif text-4xl sm:text-5xl font-normal text-linen mb-4 leading-tight">
+            Let’s style your next <em class="italic">space.</em>
+          </h2>
+          <p class="text-sm text-linen/80 max-w-xs font-light leading-relaxed mb-8">
+            Residential &amp; commercial interior styling, editorial shoots, and spatial curation in Ahmedabad and beyond.
+          </p>
+          <a href="https://instagram.com/_theletter_ba" target="_blank" rel="noopener" class="px-6 py-2.5 rounded-full bg-linen text-stage font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] hover:bg-sand transition shadow-xl">
+            Instagram · @_theletter_ba
+          </a>
+          <div class="mt-10 pt-5 border-t border-linen/25 w-full max-w-[260px] font-mono text-[9.5px] uppercase tracking-[0.18em] text-linen/70">
+            © The Letter BA · Batul Modi
+          </div>
+        </div>
+        <div class="face face-back cover-fallback"></div>
+      `
+    });
+
+    // Render all magazine sheets
+    magazine.innerHTML = pages.map((pg, i) => `
+      <div class="page-sheet" data-index="${i}" style="z-index: ${pages.length - i}">
+        ${pg.html}
+      </div>
+    `).join('');
+
+    // Render bottom chapter jump pills
+    const pills = document.getElementById('chapterPills');
+    pills.innerHTML = pages.map((pg, i) => `
+      <button onclick="goToPage(${i})" class="pill-btn px-3 py-1 rounded-full border transition cursor-pointer ${
+        i === 0 ? 'bg-sand text-stage border-sand font-semibold' : 'border-linen/20 text-linen/65 hover:border-sand hover:text-sand'
+      }">${pg.label}</button>
+    `).join('');
+
+    const numSheets = pages.length;
+    let currentPage = 0;
+
+    function updateMagazineUI() {
+      document.querySelectorAll('.page-sheet').forEach((sheet, i) => {
+        if (i < currentPage) {
+          sheet.classList.add('flipped');
+          sheet.style.zIndex = i + 1;
+        } else {
+          sheet.classList.remove('flipped');
+          sheet.style.zIndex = numSheets - i;
+        }
+      });
+
+      const atStart = currentPage === 0;
+      const atEnd = currentPage === numSheets - 1;
+      document.getElementById('prevBtn').disabled = atStart;
+      document.getElementById('nextBtn').disabled = atEnd;
+      document.getElementById('sidePrev').style.opacity = atStart ? '0.25' : '1';
+      document.getElementById('sideNext').style.opacity = atEnd ? '0.25' : '1';
+
+      document.getElementById('pageCounter').textContent =
+        atStart ? 'Cover' :
+        atEnd ? 'Contact' :
+        `Page ${currentPage + 1} / ${numSheets}`;
+
+      document.querySelectorAll('.pill-btn').forEach((btn, i) => {
+        btn.className = i === currentPage
+          ? 'pill-btn px-3 py-1 rounded-full border transition cursor-pointer bg-sand text-stage border-sand font-semibold'
+          : 'pill-btn px-3 py-1 rounded-full border transition cursor-pointer border-linen/20 text-linen/65 hover:border-sand hover:text-sand';
+      });
+    }
+
+    function nextPage() { if (currentPage < numSheets - 1) { currentPage++; updateMagazineUI(); } }
+    function prevPage() { if (currentPage > 0) { currentPage--; updateMagazineUI(); } }
+    function goToPage(idx) { currentPage = Math.max(0, Math.min(numSheets - 1, idx)); updateMagazineUI(); }
+
+    // Lightbox logic
+    let lbItems = [];
+    let lbIdx = 0;
+
+    function openLightbox(projectId, photoIdx) {
+      const p = PROJECTS.find(x => x.id === projectId);
+      if (!p) return;
+      lbItems = p.photos.map(ph => ({ src: ph.src, caption: `${p.firm} — ${ph.label}` }));
+      lbIdx = photoIdx;
+      updateLightbox();
+      const lb = document.getElementById('lightbox');
+      lb.classList.remove('hidden');
+      lb.classList.add('flex');
+      requestAnimationFrame(() => lb.classList.remove('opacity-0'));
+    }
+
+    function updateLightbox() {
+      const item = lbItems[lbIdx];
+      document.getElementById('lbImg').src = item.src;
+      document.getElementById('lbCaption').textContent = `${item.caption} (${lbIdx + 1} / ${lbItems.length})`;
+    }
+
+    function stepLightbox(dir) {
+      lbIdx = (lbIdx + dir + lbItems.length) % lbItems.length;
+      updateLightbox();
+    }
+
+    function closeLightbox() {
+      const lb = document.getElementById('lightbox');
+      lb.classList.add('opacity-0');
+      setTimeout(() => { lb.classList.add('hidden'); lb.classList.remove('flex'); }, 220);
+    }
+
+    // Keyboard shortcuts (works for both Lightbox and Flipbook)
+    document.addEventListener('keydown', e => {
+      const lbOpen = !document.getElementById('lightbox').classList.contains('hidden');
+      if (lbOpen) {
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowRight') stepLightbox(1);
+        if (e.key === 'ArrowLeft') stepLightbox(-1);
+      } else {
+        if (e.key === 'ArrowRight') nextPage();
+        if (e.key === 'ArrowLeft') prevPage();
+      }
+    });
+
+    // Touch swipe for mobile page flipping
+    let touchStartX = 0;
+    magazine.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    magazine.addEventListener('touchend', e => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (diff < -50) nextPage();
+      if (diff > 50) prevPage();
+    }, { passive: true });
+
+    updateMagazineUI();
+  </script>
+</body>
+</html>
